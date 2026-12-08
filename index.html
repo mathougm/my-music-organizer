@@ -4,19 +4,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Music Organizer</title>
+<title>My Music Organizer V3</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   background: #121212;
-  color: #ffffff;
+  color: white;
   font-family: -apple-system, Arial, sans-serif;
   margin: 0;
-  padding: 24px;
+  padding: 20px;
 }
 
 main {
@@ -24,109 +22,54 @@ main {
   margin: auto;
 }
 
-h1 {
-  font-size: 30px;
-  margin-bottom: 10px;
-}
+h1 { font-size: 30px; }
+h2 { font-size: 21px; }
 
-h2 {
-  font-size: 22px;
-}
-
-.subtitle {
-  color: #aaa;
+p {
   line-height: 1.5;
+}
+
+.subtitle, small {
+  color: #aaa;
 }
 
 button {
   background: #1ed760;
-  color: #000;
+  color: black;
   border: none;
   border-radius: 30px;
-  padding: 16px;
+  padding: 15px;
   font-size: 16px;
   font-weight: bold;
   width: 100%;
-  margin: 8px 0;
+  margin: 7px 0;
   cursor: pointer;
 }
 
 button:disabled {
-  opacity: .5;
+  opacity: .4;
+}
+
+.secondary {
+  background: #383838;
+  color: white;
 }
 
 [hidden] {
   display: none !important;
 }
 
-.secondary {
-  background: #333;
-  color: white;
-}
-
 .panel {
   background: #222;
-  padding: 20px;
+  padding: 18px;
   border-radius: 16px;
   margin-top: 20px;
-}
-
-.playlist {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 0;
-  border-bottom: 1px solid #444;
-}
-
-.playlist img {
-  width: 58px;
-  height: 58px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.playlist-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.playlist-info strong {
-  overflow-wrap: anywhere;
-}
-
-small {
-  display: block;
-  color: #aaa;
-  margin-top: 6px;
-}
-
-#status {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-}
-
-a {
-  color: #1ed760;
-}
-
-input {
-  width: 100%;
-  padding: 14px;
-  background: #333;
-  color: white;
-  border: 1px solid #555;
-  border-radius: 12px;
-  font-size: 16px;
-  margin: 10px 0;
 }
 
 .stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-top: 16px;
 }
 
 .stat {
@@ -137,14 +80,60 @@ input {
 
 .stat strong {
   display: block;
-  color: #1ed760;
   font-size: 28px;
+  color: #1ed760;
+}
+
+.playlist {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #444;
+}
+
+.playlist img {
+  width: 55px;
+  height: 55px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+small {
+  display: block;
+  margin-top: 5px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  background: #333;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+#status, #testLog {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+a {
+  color: #1ed760;
 }
 
 .version {
+  text-align: center;
   color: #888;
   font-size: 12px;
-  text-align: center;
   margin-top: 25px;
 }
 </style>
@@ -154,9 +143,8 @@ input {
 <main>
 
 <h1>My Music Organizer</h1>
-
 <p class="subtitle">
-Ton espace personnel de gestion musicale
+Ton gestionnaire personnel de playlists Spotify
 </p>
 
 <button id="login">
@@ -174,7 +162,6 @@ Se déconnecter
 </div>
 
 <div class="panel" id="dashboard" hidden>
-
   <h2>Ma bibliothèque</h2>
 
   <div class="stats">
@@ -188,33 +175,39 @@ Se déconnecter
       <small>Titres cumulés</small>
     </div>
   </div>
-
 </div>
 
 <div class="panel" id="testPanel" hidden>
 
-  <h2>Autorisations de modification</h2>
+  <h2>Test des droits de modification</h2>
 
-  <p class="subtitle" id="testStatus">
-  Vérification des autorisations en cours.
+  <p class="subtitle">
+  Ce test crée une nouvelle playlist privée.
+  Il ne modifie aucune playlist existante.
   </p>
 
-  <button id="test" hidden>
-  Créer une playlist privée de test
+  <button id="runTest" disabled>
+  Lancer le test complet
   </button>
+
+  <p id="testLog">
+  En attente du test.
+  </p>
+
+  <a id="testLink" target="_blank"
+     rel="noopener noreferrer" hidden>
+     Voir la playlist de test
+  </a>
 
 </div>
 
-<div class="panel">
+<div class="panel" id="library" hidden>
 
   <h2>Mes playlists</h2>
 
-  <input
-    id="search"
+  <input id="search"
     type="search"
-    placeholder="Rechercher une playlist..."
-    hidden
-  >
+    placeholder="Rechercher une playlist...">
 
   <p id="count"></p>
   <div id="playlists"></div>
@@ -222,13 +215,13 @@ Se déconnecter
 </div>
 
 <p>
-  <a href="https://open.spotify.com/">
-  Données fournies par Spotify
-  </a>
+<a href="https://open.spotify.com/">
+Données fournies par Spotify
+</a>
 </p>
 
 <p class="version">
-My Music Organizer — Version 2.0
+My Music Organizer — Version 3.0
 </p>
 
 </main>
@@ -241,16 +234,18 @@ const CLIENT_ID =
 const REDIRECT_URI =
 "https://mathougm.github.io/my-music-organizer/";
 
-const SCOPES =
-"playlist-read-private playlist-modify-private";
+const SCOPES = [
+  "playlist-read-private",
+  "playlist-modify-private"
+].join(" ");
 
-const status = document.getElementById("status");
-const login = document.getElementById("login");
-const logout = document.getElementById("logout");
-const search = document.getElementById("search");
+const $ = id => document.getElementById(id);
 
 let accessToken = null;
+let grantedScopes = [];
 let allPlaylists = [];
+let blocked = false;
+let retryAt = 0;
 
 function base64url(bytes) {
   return btoa(String.fromCharCode(...bytes))
@@ -267,7 +262,7 @@ function randomString() {
 
 async function connect() {
 
-  login.disabled = true;
+  $("login").disabled = true;
 
   const verifier = randomString();
   const state = randomString();
@@ -307,7 +302,7 @@ async function authenticate(code, state) {
 
   if (!verifier || !expected || state !== expected) {
     throw new Error(
-      "Session invalide. Reconnecte-toi depuis le même onglet."
+      "Session invalide. Reconnecte-toi."
     );
   }
 
@@ -343,292 +338,440 @@ async function authenticate(code, state) {
 
   accessToken = data.access_token;
 
-  login.hidden = true;
-  logout.hidden = false;
-
-  status.textContent =
-    "Connexion Spotify réussie !";
-
-  const grantedScopes =
+  grantedScopes =
     (data.scope || "").split(/\s+/);
 
+  $("login").hidden = true;
+  $("logout").hidden = false;
+
+  $("status").textContent =
+    "Connexion Spotify réussie !";
+
   const canModify =
-    grantedScopes.includes("playlist-modify-private");
+    grantedScopes.includes(
+      "playlist-modify-private"
+    );
 
-  document.getElementById("permissions")
-    .textContent = canModify
-    ? "Lecture et modification privée autorisées."
-    : "Autorisation de modification non confirmée.";
+  $("permissions").textContent = canModify
+    ? "Autorisation de modification privée obtenue."
+    : "Autorisation de modification non obtenue.";
 
-  document.getElementById("testPanel")
-    .hidden = false;
-
-  document.getElementById("testStatus")
-    .textContent = canModify
-    ? "Autorisation OAuth obtenue. Le test réel de création reste à effectuer."
-    : "Autorisation de modification non confirmée. Reconnecte-toi.";
+  $("testPanel").hidden = false;
+  $("runTest").disabled = !canModify;
 
   await loadPlaylists();
 
 }
 
-async function spotifyGet(url) {
+async function api(path, method = "GET", body) {
 
-  const target = new URL(url);
+  if (!accessToken) {
+    throw new Error("Connexion nécessaire.");
+  }
 
-  if (target.origin !== "https://api.spotify.com") {
+  if (blocked) {
+    throw new Error(
+      "Quota atteint. Aucun nouvel appel autorisé."
+    );
+  }
+
+  if (Date.now() < retryAt) {
+    throw new Error(
+      "Limite temporaire. Attends avant de réessayer."
+    );
+  }
+
+  const url = new URL(
+    path.startsWith("https://")
+      ? path
+      : "https://api.spotify.com/v1" + path
+  );
+
+  if (url.origin !== "https://api.spotify.com") {
     throw new Error("Adresse API invalide.");
   }
 
-  const response = await fetch(target.href, {
-    headers: {
-      Authorization: "Bearer " + accessToken
+  const headers = {
+    Authorization: "Bearer " + accessToken
+  };
+
+  const options = { method, headers };
+
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(url.href, options);
+
+  const raw = await response.text();
+
+  let data = {};
+
+  if (raw) {
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = {};
     }
-  });
+  }
 
   if (response.status === 401) {
     throw new Error(
-      "Session expirée. Déconnecte-toi puis reconnecte-toi."
+      "Session expirée. Reconnecte-toi."
     );
   }
 
   if (response.status === 403) {
     throw new Error(
-      "Accès refusé (403). Vérifie Premium et les autorisations."
+      "Accès refusé (403) : vérifie Premium, " +
+      "les autorisations et le niveau de ton application."
     );
   }
 
   if (response.status === 429) {
 
-    const error = await response.json()
-      .catch(() => ({}));
-
     const reason =
-      error.reason || error.error?.reason || "";
+      data.reason || data.error?.reason || "";
 
     if (reason === "QUOTA_EXCEEDED") {
+      blocked = true;
       throw new Error(
-        "Quota Spotify atteint. Les appels API sont arrêtés."
+        "Quota Spotify atteint. Appels arrêtés."
       );
     }
 
-    const retryAfter =
-      response.headers.get("Retry-After");
+    const seconds =
+      Number(response.headers.get("Retry-After")) || 60;
+
+    retryAt = Date.now() + seconds * 1000;
 
     throw new Error(
-      "Limite Spotify atteinte. " +
-      (retryAfter
-        ? "Attends au moins " + retryAfter + " secondes."
-        : "Réessaie ultérieurement.")
+      "Limite Spotify atteinte. Attends " +
+      seconds + " secondes."
     );
 
   }
 
   if (!response.ok) {
     throw new Error(
-      "Erreur Spotify : " + response.status
+      "Erreur " + response.status + " : " +
+      (data.error?.message || method + " " + path)
     );
   }
 
-  return await response.json();
+  return data;
 
+}
+
+function trackCount(playlist) {
+  return playlist.items?.total ??
+         playlist.tracks?.total ??
+         null;
 }
 
 async function loadPlaylists() {
 
-  let url =
-    "https://api.spotify.com/v1/me/playlists";
+  let url = "/me/playlists";
+  const result = [];
 
-  allPlaylists = [];
-
-  status.textContent =
-    "Chargement de tes playlists...";
+  $("status").textContent =
+    "Chargement des playlists...";
 
   while (url) {
 
-    const data = await spotifyGet(url);
+    const data = await api(url);
 
     for (const playlist of data.items || []) {
-
-      if (playlist) {
-        allPlaylists.push(playlist);
-      }
-
+      if (playlist) result.push(playlist);
     }
 
     url = data.next || null;
 
   }
 
-  renderPlaylists(allPlaylists);
-  updateDashboard();
+  allPlaylists = result;
 
-  search.hidden = false;
+  $("dashboard").hidden = false;
+  $("library").hidden = false;
 
-  status.textContent =
-    "Connexion et lecture des playlists réussies.";
+  $("totalPlaylists").textContent =
+    allPlaylists.length;
 
-}
+  const counts = allPlaylists.map(trackCount);
 
-function trackCount(playlist) {
+  $("totalTracks").textContent =
+    counts.every(n => Number.isFinite(n))
+    ? counts.reduce((a,b) => a+b, 0)
+      .toLocaleString("fr-FR")
+    : "—";
 
-  const count =
-    playlist.items?.total ??
-    playlist.tracks?.total;
+  renderPlaylists();
 
-  return Number.isFinite(count)
-    ? count
-    : null;
-
-}
-
-function updateDashboard() {
-
-  document.getElementById("dashboard")
-    .hidden = false;
-
-  document.getElementById("totalPlaylists")
-    .textContent = allPlaylists.length;
-
-  const counts =
-    allPlaylists.map(trackCount);
-
-  const total = counts.every(n => n !== null)
-    ? counts.reduce((a, b) => a + b, 0)
-    : null;
-
-  document.getElementById("totalTracks")
-    .textContent = total === null
-    ? "—"
-    : total.toLocaleString("fr-FR");
+  $("status").textContent =
+    "Connexion et lecture réussies.";
 
 }
 
-function renderPlaylists(playlists) {
+function renderPlaylists() {
 
-  const container =
-    document.getElementById("playlists");
+  const query =
+    $("search").value.toLowerCase().trim();
 
-  container.replaceChildren();
+  const filtered = allPlaylists.filter(p =>
+    (p.name || "").toLowerCase().includes(query)
+  );
 
-  document.getElementById("count")
-    .textContent =
-    playlists.length + " playlist(s) affichée(s)";
+  $("playlists").replaceChildren();
 
-  for (const playlist of playlists) {
+  $("count").textContent =
+    filtered.length + " playlist(s)";
+
+  for (const p of filtered) {
 
     const row = document.createElement("div");
     row.className = "playlist";
 
-    if (playlist.images?.[0]?.url) {
-
+    if (p.images?.[0]?.url) {
       const img = document.createElement("img");
-
-      img.src = playlist.images[0].url;
+      img.src = p.images[0].url;
       img.alt = "";
       img.loading = "lazy";
       img.referrerPolicy = "no-referrer";
-
       row.appendChild(img);
-
     }
 
     const info = document.createElement("div");
-    info.className = "playlist-info";
+    info.className = "info";
 
     const name = document.createElement("strong");
+    name.textContent = p.name || "Sans titre";
 
-    name.textContent =
-      playlist.name || "Sans titre";
-
-    info.appendChild(name);
-
-    const details =
-      document.createElement("small");
-
-    const count = trackCount(playlist);
+    const details = document.createElement("small");
+    const count = trackCount(p);
 
     details.textContent =
-      count === null
-      ? "Nombre de titres non disponible"
-      : count + " titres";
+      (count === null ? "—" : count) +
+      " titres · " +
+      (p.owner?.display_name || "");
 
-    info.appendChild(details);
+    info.append(name, details);
 
-    if (playlist.owner?.display_name) {
+    if (p.id && /^[a-zA-Z0-9]+$/.test(p.id)) {
 
-      const owner =
-        document.createElement("small");
+      const link = document.createElement("a");
 
-      owner.textContent =
-        "Par " + playlist.owner.display_name;
+      link.href =
+        "https://open.spotify.com/playlist/" + p.id;
 
-      info.appendChild(owner);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Ouvrir dans Spotify";
 
-    }
-
-    const spotifyUrl =
-      playlist.external_urls?.spotify;
-
-    if (spotifyUrl) {
-
-      try {
-
-        const target = new URL(spotifyUrl);
-
-        if (target.origin === "https://open.spotify.com") {
-
-          const link =
-            document.createElement("a");
-
-          link.href = target.href;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "Ouvrir dans Spotify";
-
-          info.appendChild(link);
-
-        }
-
-      } catch {}
+      info.appendChild(link);
 
     }
 
     row.appendChild(info);
-    container.appendChild(row);
+    $("playlists").appendChild(row);
 
   }
 
 }
 
-search.addEventListener("input", () => {
+function log(message) {
+  $("testLog").textContent += message + "\n";
+}
 
-  const query =
-    search.value.toLowerCase().trim();
+async function runTest() {
 
-  const filtered =
-    allPlaylists.filter(playlist =>
-      (playlist.name || "")
-        .toLowerCase()
-        .includes(query)
+  if (!grantedScopes.includes(
+    "playlist-modify-private"
+  )) {
+    throw new Error(
+      "Autorisation de modification manquante."
+    );
+  }
+
+  if (!confirm(
+    "Créer une nouvelle playlist privée et " +
+    "tester les modifications uniquement sur celle-ci ?"
+  )) {
+    return;
+  }
+
+  $("runTest").disabled = true;
+  $("testLog").textContent = "";
+  $("testLink").hidden = true;
+
+  let testId = null;
+
+  try {
+
+    log("1. Création de la playlist privée...");
+
+    const playlist = await api(
+      "/me/playlists",
+      "POST",
+      {
+        name: "TEST - My Music Organizer",
+        description: "Playlist temporaire de test API",
+        public: false,
+        collaborative: false
+      }
     );
 
-  renderPlaylists(filtered);
+    if (!playlist.id ||
+        !/^[a-zA-Z0-9]+$/.test(playlist.id)) {
+      throw new Error(
+        "Identifiant de la playlist non reçu."
+      );
+    }
 
-});
+    testId = playlist.id;
 
-login.onclick = () => {
+    $("testLink").href =
+      "https://open.spotify.com/playlist/" + testId;
 
+    $("testLink").hidden = false;
+
+    log("OK : création réussie.");
+
+    const path = "/playlists/" + testId;
+
+    log("2. Renommage de la playlist...");
+
+    await api(path, "PUT", {
+      name: "TEST - My Music Organizer V3",
+      public: false
+    });
+
+    log("OK : renommage réussi.");
+
+    const uris = [
+      "spotify:track:4iV5W9uYEdYUVa79Axb7Rh",
+      "spotify:track:1301WleyT98MSxVHPZCA6M"
+    ];
+
+    log("3. Ajout de deux morceaux...");
+
+    const added = await api(
+      path + "/items",
+      "POST",
+      { uris: uris }
+    );
+
+    log("OK : ajout réussi.");
+
+    log("4. Lecture des morceaux...");
+
+    const contents = await api(path + "/items");
+
+    if (contents.total !== 2) {
+      throw new Error(
+        "Nombre de morceaux inattendu. Test arrêté."
+      );
+    }
+
+    log("OK : deux morceaux présents.");
+
+    log("5. Réorganisation des morceaux...");
+
+    const reorderBody = {
+      range_start: 0,
+      insert_before: 2,
+      range_length: 1
+    };
+
+    if (added.snapshot_id) {
+      reorderBody.snapshot_id = added.snapshot_id;
+    }
+
+    const reordered = await api(
+      path + "/items",
+      "PUT",
+      reorderBody
+    );
+
+    log("OK : réorganisation acceptée.");
+
+    log("6. Retrait des morceaux...");
+
+    const removeBody = {
+      items: uris.map(uri => ({ uri }))
+    };
+
+    if (reordered.snapshot_id) {
+      removeBody.snapshot_id =
+        reordered.snapshot_id;
+    }
+
+    await api(
+      path + "/items",
+      "DELETE",
+      removeBody
+    );
+
+    log("OK : retrait réussi.");
+
+    const final = await api(path + "/items");
+
+    if (final.total !== 0) {
+      throw new Error(
+        "La playlist de test n'est pas vide."
+      );
+    }
+
+    log("");
+    log("TOUS LES TESTS SONT REUSSIS !");
+    log("La playlist de test est vide.");
+    log("Tes playlists existantes sont intactes.");
+
+    try {
+      await loadPlaylists();
+    } catch (error) {
+      log("Actualisation impossible : " + error.message);
+    }
+
+  } catch (error) {
+
+    log("");
+    log("TEST INTERROMPU : " + error.message);
+
+    if (testId) {
+      log(
+        "La playlist temporaire a été créée. " +
+        "Tu peux la consulter via le lien ci-dessous."
+      );
+    }
+
+  } finally {
+
+    log(
+      "Tu peux supprimer manuellement " +
+      "la playlist de test dans Spotify."
+    );
+
+  }
+
+}
+
+$("search").oninput = renderPlaylists;
+
+$("login").onclick = () => {
   connect().catch(error => {
-
-    status.textContent = error.message;
-    login.disabled = false;
-
+    $("status").textContent = error.message;
+    $("login").disabled = false;
   });
-
 };
 
-logout.onclick = () => {
+$("runTest").onclick = () => {
+  runTest().catch(error => {
+    log(error.message);
+  });
+};
+
+$("logout").onclick = () => {
 
   accessToken = null;
   allPlaylists = [];
@@ -640,15 +783,13 @@ logout.onclick = () => {
 
 };
 
-const params =
-  new URLSearchParams(location.search);
-
+const params = new URLSearchParams(location.search);
 const code = params.get("code");
 const state = params.get("state");
 
 if (params.has("error")) {
 
-  status.textContent =
+  $("status").textContent =
     "Autorisation Spotify refusée.";
 
   history.replaceState({}, "", REDIRECT_URI);
@@ -658,10 +799,8 @@ if (params.has("error")) {
   history.replaceState({}, "", REDIRECT_URI);
 
   authenticate(code, state).catch(error => {
-
-    status.textContent = error.message;
-    login.disabled = false;
-
+    $("status").textContent = error.message;
+    $("login").disabled = false;
   });
 
 }
