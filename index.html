@@ -4,229 +4,213 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Music Organizer V3</title>
-
+<title>My Music Organizer V4</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  background: #121212;
-  color: white;
-  font-family: -apple-system, Arial, sans-serif;
-  margin: 0;
-  padding: 20px;
+*{box-sizing:border-box}
+body{
+ background:#121212;color:#fff;
+ font-family:-apple-system,Arial,sans-serif;
+ margin:0;padding:18px
 }
-
-main {
-  max-width: 800px;
-  margin: auto;
+main{max-width:900px;margin:auto}
+h1{font-size:29px}
+h2{font-size:21px}
+p{line-height:1.5}
+small,.muted{color:#aaa}
+.panel{
+ background:#222;border-radius:16px;
+ padding:17px;margin:16px 0
 }
-
-h1 { font-size: 30px; }
-h2 { font-size: 21px; }
-
-p {
-  line-height: 1.5;
+button{
+ width:100%;border:0;border-radius:24px;
+ padding:14px;margin:6px 0;
+ background:#1ed760;color:#111;
+ font-size:15px;font-weight:bold
 }
-
-.subtitle, small {
-  color: #aaa;
+button:disabled{opacity:.4}
+.secondary{background:#383838;color:white}
+[hidden]{display:none!important}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px
 }
-
-button {
-  background: #1ed760;
-  color: black;
-  border: none;
-  border-radius: 30px;
-  padding: 15px;
-  font-size: 16px;
-  font-weight: bold;
-  width: 100%;
-  margin: 7px 0;
-  cursor: pointer;
+.stat{
+ background:#303030;border-radius:12px;
+ padding:14px
 }
-
-button:disabled {
-  opacity: .4;
+.stat strong{
+ display:block;color:#1ed760;
+ font-size:25px;margin-bottom:6px
 }
-
-.secondary {
-  background: #383838;
-  color: white;
+.entry{
+ border-bottom:1px solid #444;
+ padding:12px 0;overflow-wrap:anywhere
 }
-
-[hidden] {
-  display: none !important;
+.entry small{display:block;margin-top:5px}
+.bar{
+ height:6px;background:#444;
+ border-radius:8px;margin-top:8px
 }
-
-.panel {
-  background: #222;
-  padding: 18px;
-  border-radius: 16px;
-  margin-top: 20px;
+.fill{
+ height:100%;background:#1ed760;
+ border-radius:8px
 }
-
-.stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+progress{width:100%;accent-color:#1ed760}
+input,select{
+ width:100%;background:#333;color:white;
+ border:1px solid #555;border-radius:10px;
+ padding:12px;font-size:16px;margin:6px 0
 }
-
-.stat {
-  background: #303030;
-  border-radius: 12px;
-  padding: 16px;
+a{color:#1ed760}
+#status,#log{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere
 }
-
-.stat strong {
-  display: block;
-  font-size: 28px;
-  color: #1ed760;
-}
-
-.playlist {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid #444;
-}
-
-.playlist img {
-  width: 55px;
-  height: 55px;
-  border-radius: 8px;
-  object-fit: cover;
-}
-
-.info {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-small {
-  display: block;
-  margin-top: 5px;
-}
-
-input {
-  width: 100%;
-  padding: 14px;
-  background: #333;
-  color: white;
-  border: 1px solid #555;
-  border-radius: 12px;
-  font-size: 16px;
-}
-
-#status, #testLog {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.6;
-}
-
-a {
-  color: #1ed760;
-}
-
-.version {
-  text-align: center;
-  color: #888;
-  font-size: 12px;
-  margin-top: 25px;
+.tag{
+ font-size:12px;color:#1ed760;
+ margin-top:5px
 }
 </style>
 </head>
-
 <body>
 <main>
 
 <h1>My Music Organizer</h1>
-<p class="subtitle">
-Ton gestionnaire personnel de playlists Spotify
-</p>
+<p class="muted">V4 — Audit & Organisation</p>
 
-<button id="login">
-Se connecter à Spotify
-</button>
-
+<button id="login">Se connecter à Spotify</button>
 <button id="logout" class="secondary" hidden>
-Se déconnecter
+ Se déconnecter
 </button>
 
 <div class="panel">
-  <h2>Connexion</h2>
-  <p id="status">En attente de connexion</p>
-  <small id="permissions"></small>
+ <h2>Connexion</h2>
+ <p id="status">En attente de connexion.</p>
 </div>
 
-<div class="panel" id="dashboard" hidden>
-  <h2>Ma bibliothèque</h2>
+<section id="workspace" hidden>
 
-  <div class="stats">
-    <div class="stat">
-      <strong id="totalPlaylists">0</strong>
-      <small>Playlists</small>
-    </div>
-
-    <div class="stat">
-      <strong id="totalTracks">—</strong>
-      <small>Titres cumulés</small>
-    </div>
-  </div>
+<div class="panel">
+ <h2>Audit de ma bibliothèque</h2>
+ <p class="muted">
+ Analyse locale de tes playlists et titres likés.
+ Aucune modification sur Spotify.
+ </p>
+ <button id="audit">Lancer l'audit complet</button>
+ <button id="stop" class="secondary" hidden>
+ Arrêter l'analyse
+ </button>
+ <progress id="progress" value="0" max="100"></progress>
+ <p id="log">Prêt à analyser.</p>
 </div>
 
-<div class="panel" id="testPanel" hidden>
+<section id="results" hidden>
 
-  <h2>Test des droits de modification</h2>
-
-  <p class="subtitle">
-  Ce test crée une nouvelle playlist privée.
-  Il ne modifie aucune playlist existante.
-  </p>
-
-  <button id="runTest" disabled>
-  Lancer le test complet
-  </button>
-
-  <p id="testLog">
-  En attente du test.
-  </p>
-
-  <a id="testLink" target="_blank"
-     rel="noopener noreferrer" hidden>
-     Voir la playlist de test
-  </a>
-
+<div class="panel">
+ <h2>Ma bibliothèque en chiffres</h2>
+ <div class="grid" id="stats"></div>
+ <p id="coverage" class="muted"></p>
 </div>
 
-<div class="panel" id="library" hidden>
-
-  <h2>Mes playlists</h2>
-
-  <input id="search"
-    type="search"
-    placeholder="Rechercher une playlist...">
-
-  <p id="count"></p>
-  <div id="playlists"></div>
-
+<div class="panel">
+ <h2>Mes playlists actuelles</h2>
+ <input id="playlistSearch"
+ placeholder="Rechercher une playlist">
+ <div id="playlistList"></div>
 </div>
 
-<p>
-<a href="https://open.spotify.com/">
-Données fournies par Spotify
-</a>
-</p>
+<div class="panel">
+ <h2>Mes artistes</h2>
+ <input id="artistSearch"
+ placeholder="Rechercher un artiste">
+ <div id="artists"></div>
+</div>
 
-<p class="version">
-My Music Organizer — Version 3.0
+<div class="panel">
+ <h2>Mes décennies</h2>
+ <div id="decades"></div>
+</div>
+
+<div class="panel">
+ <h2>Doublons internes</h2>
+ <p class="muted">
+ Même identifiant Spotify répété dans une playlist.
+ </p>
+ <div id="duplicates"></div>
+</div>
+
+<div class="panel">
+ <h2>Playlists similaires</h2>
+ <p class="muted">
+ Au moins 50 % de titres communs sur
+ l'ensemble des titres uniques des deux playlists.
+ </p>
+ <div id="similar"></div>
+</div>
+
+<div class="panel">
+ <h2>Mes titres à classer</h2>
+ <p class="muted">
+ Titres likés absents des playlists analysées.
+ </p>
+ <input id="trackSearch"
+ placeholder="Rechercher un titre ou artiste">
+ <p id="unclassifiedCount"></p>
+ <div id="unclassified"></div>
+ <button id="more" class="secondary">
+ Afficher plus de titres
+ </button>
+</div>
+
+<div class="panel">
+ <h2>Concert Mode</h2>
+ <p class="muted">
+ Retrouve les morceaux d'un artiste
+ présents dans ta bibliothèque.
+ </p>
+ <input id="concertSearch"
+ placeholder="Nom de l'artiste">
+ <button id="concertButton">
+ Retrouver mes classiques
+ </button>
+ <div id="concertResults"></div>
+</div>
+
+<div class="panel">
+ <h2>Ma future organisation</h2>
+ <p class="muted">
+ Architecture personnalisée.
+ Aucune playlist créée à ce stade.
+ </p>
+ <div id="architecture"></div>
+</div>
+
+<div class="panel">
+ <h2>Sauvegarde locale</h2>
+ <button id="backup">
+ Exporter l'inventaire JSON
+ </button>
+ <p class="muted">
+ Inventaire des titres accessibles.
+ Ce fichier n'est pas une sauvegarde audio
+ ni un outil de restauration automatique.
+ </p>
+</div>
+
+</section>
+</section>
+
+<p class="muted">
+ <a href="https://open.spotify.com/">
+ Données fournies par Spotify
+ </a>
 </p>
 
 </main>
 
 <script>
+"use strict";
 
 const CLIENT_ID =
 "9506e3dada3b4c289d8001a44190e10a";
@@ -234,574 +218,882 @@ const CLIENT_ID =
 const REDIRECT_URI =
 "https://mathougm.github.io/my-music-organizer/";
 
-const SCOPES = [
-  "playlist-read-private",
-  "playlist-modify-private"
-].join(" ");
+const SCOPES =
+"playlist-read-private playlist-read-collaborative user-library-read";
 
 const $ = id => document.getElementById(id);
 
-let accessToken = null;
-let grantedScopes = [];
-let allPlaylists = [];
+let token = null;
 let blocked = false;
 let retryAt = 0;
+let stopped = false;
+let running = false;
 
-function base64url(bytes) {
-  return btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+let playlists = [];
+let liked = [];
+let uniqueTracks = new Map();
+let artistMap = new Map();
+let decadeMap = new Map();
+let unclassified = [];
+let duplicates = [];
+let similar = [];
+let skipped = [];
+let unavailable = 0;
+let likedLoaded = false;
+let playlistsLoaded = false;
+let visibleTracks = 50;
+
+function b64(bytes){
+ return btoa(String.fromCharCode(...bytes))
+ .replace(/\+/g,"-")
+ .replace(/\//g,"_")
+ .replace(/=+$/,"");
 }
 
-function randomString() {
-  return base64url(
-    crypto.getRandomValues(new Uint8Array(32))
-  );
+function random(){
+ return b64(
+ crypto.getRandomValues(new Uint8Array(32))
+ );
 }
 
-async function connect() {
+function normalize(value){
+ return String(value || "")
+ .normalize("NFD")
+ .replace(/[\u0300-\u036f]/g,"")
+ .toLowerCase().trim();
+}
 
-  $("login").disabled = true;
+function number(value){
+ return value.toLocaleString("fr-FR");
+}
 
-  const verifier = randomString();
-  const state = randomString();
+async function login(){
+ const verifier = random();
+ const state = random();
 
-  const hash = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(verifier)
-  );
+ const hash = await crypto.subtle.digest(
+ "SHA-256",
+ new TextEncoder().encode(verifier)
+ );
 
-  sessionStorage.setItem("verifier", verifier);
-  sessionStorage.setItem("oauth_state", state);
+ sessionStorage.setItem("verifier",verifier);
+ sessionStorage.setItem("oauth_state",state);
 
-  const params = new URLSearchParams({
-    client_id: CLIENT_ID,
-    response_type: "code",
-    redirect_uri: REDIRECT_URI,
-    scope: SCOPES,
-    code_challenge_method: "S256",
-    code_challenge: base64url(new Uint8Array(hash)),
-    state: state,
-    show_dialog: "true"
-  });
+ const params = new URLSearchParams({
+ client_id:CLIENT_ID,
+ response_type:"code",
+ redirect_uri:REDIRECT_URI,
+ scope:SCOPES,
+ code_challenge_method:"S256",
+ code_challenge:b64(new Uint8Array(hash)),
+ state,
+ show_dialog:"true"
+ });
 
-  location.href =
-    "https://accounts.spotify.com/authorize?" +
-    params.toString();
+ location.href =
+ "https://accounts.spotify.com/authorize?"
+ + params.toString();
+}
+
+async function authenticate(code,state){
+ const verifier =
+ sessionStorage.getItem("verifier");
+
+ const expected =
+ sessionStorage.getItem("oauth_state");
+
+ if(!verifier || !expected || state!==expected){
+ throw new Error("Session invalide.");
+ }
+
+ sessionStorage.removeItem("verifier");
+ sessionStorage.removeItem("oauth_state");
+
+ const response = await fetch(
+ "https://accounts.spotify.com/api/token",
+ {
+ method:"POST",
+ headers:{
+ "Content-Type":
+ "application/x-www-form-urlencoded"
+ },
+ body:new URLSearchParams({
+ client_id:CLIENT_ID,
+ grant_type:"authorization_code",
+ code,
+ redirect_uri:REDIRECT_URI,
+ code_verifier:verifier
+ })
+ });
+
+ const data = await response.json();
+
+ if(!response.ok || !data.access_token){
+ throw new Error("Connexion refusée.");
+ }
+
+ token = data.access_token;
+
+ $("login").hidden=true;
+ $("logout").hidden=false;
+ $("workspace").hidden=false;
+ $("status").textContent=
+ "Connectée à Spotify — lecture seule.";
+}
+
+function pause(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+async function api(path,attempt=0){
+
+ if(stopped){
+ throw new Error("Analyse arrêtée.");
+ }
+
+ if(blocked){
+ throw new Error("Quota Spotify atteint.");
+ }
+
+ if(Date.now()<retryAt){
+ throw new Error("Limite temporaire Spotify.");
+ }
+
+ const url = new URL(
+ path.startsWith("https://")
+ ? path
+ : "https://api.spotify.com/v1"+path
+ );
+
+ if(url.origin!=="https://api.spotify.com"){
+ throw new Error("URL API invalide.");
+ }
+
+ const response = await fetch(url.href,{
+ headers:{Authorization:"Bearer "+token}
+ });
+
+ const data = await response.json()
+ .catch(()=>({}));
+
+ if(response.status===429){
+
+ const reason =
+ data.reason || data.error?.reason;
+
+ if(reason==="QUOTA_EXCEEDED"){
+ blocked=true;
+ throw new Error("Quota Spotify épuisé.");
+ }
+
+ const seconds =
+ Number(response.headers.get("Retry-After")) || 60;
+
+ retryAt=Date.now()+seconds*1000;
+
+ if(seconds<=60 && attempt<2){
+ $("log").textContent=
+ "Pause Spotify : "+seconds+" secondes.";
+ await pause(seconds*1000+250);
+ return api(path,attempt+1);
+ }
+
+ throw new Error(
+ "Limite Spotify : réessayer ultérieurement."
+ );
+ }
+
+ if(!response.ok){
+ const error = new Error(
+ "Erreur Spotify "+response.status
+ );
+ error.status=response.status;
+ throw error;
+ }
+
+ await pause(120);
+
+ return data;
+}
+
+async function paginate(path,onPage){
+ let next=path;
+ const result=[];
+ const visited=new Set();
+
+ while(next){
+ if(visited.has(next)){
+ throw new Error("Pagination répétée.");
+ }
+ visited.add(next);
+
+ const data=await api(next);
+ result.push(...(data.items || []));
+
+ if(onPage) onPage(result.length);
+
+ next=data.next || null;
+ }
+
+ return result;
+}
+
+function readTrack(entry){
+ const t=entry?.item ?? entry?.track;
+
+ if(!t || !t.id || !t.uri ||
+ !t.uri.startsWith("spotify:track:") ||
+ t.is_local || entry.is_local){
+ unavailable++;
+ return null;
+ }
+
+ return {
+ id:t.id,
+ uri:t.uri,
+ name:t.name || "Sans titre",
+ artists:(t.artists || []).map(a=>({
+ id:a.id || null,
+ name:a.name || "Inconnu"
+ })),
+ album:t.album?.name || "",
+ year:Number(
+ (t.album?.release_date || "").slice(0,4)
+ ) || null
+ };
+}
+
+function addUnique(track,playlistId,isLiked){
+ if(!uniqueTracks.has(track.id)){
+ uniqueTracks.set(track.id,{
+ ...track,
+ playlistIds:new Set(),
+ liked:false
+ });
+ }
+
+ const record=uniqueTracks.get(track.id);
+
+ if(playlistId){
+ record.playlistIds.add(playlistId);
+ }
+
+ if(isLiked) record.liked=true;
+}
+
+async function audit(){
+
+ if(running) return;
+
+ running=true;
+ stopped=false;
+
+ playlists=[];
+ liked=[];
+ uniqueTracks=new Map();
+ artistMap=new Map();
+ decadeMap=new Map();
+ duplicates=[];
+ similar=[];
+ skipped=[];
+ unavailable=0;
+ likedLoaded=false;
+ playlistsLoaded=false;
+ visibleTracks=50;
+
+ $("audit").disabled=true;
+ $("stop").hidden=false;
+ $("logout").disabled=true;
+ $("results").hidden=true;
+ $("progress").value=0;
+
+ let failure=null;
+
+ try{
+
+ $("log").textContent=
+ "Récupération des playlists...";
+
+ const list=await paginate("/me/playlists");
+
+ playlists=list.filter(Boolean).map(p=>({
+ id:p.id,
+ name:p.name || "Sans titre",
+ owner:p.owner?.display_name || "",
+ total:p.items?.total ?? p.tracks?.total ?? null,
+ tracks:[],
+ analyzed:false
+ }));
+
+ playlistsLoaded=true;
+
+ for(let i=0;i<playlists.length;i++){
+
+ const p=playlists[i];
+
+ $("log").textContent=
+ "Playlist "+(i+1)+"/"+playlists.length+
+ "\n"+p.name;
+
+ try{
+
+ const entries=await paginate(
+ "/playlists/"+encodeURIComponent(p.id)+"/items"
+ );
+
+ p.tracks=entries.map(readTrack).filter(Boolean);
+ p.analyzed=true;
+
+ const counts=new Map();
+
+ for(const t of p.tracks){
+
+ addUnique(t,p.id,false);
+
+ counts.set(t.id,
+ (counts.get(t.id)||0)+1
+ );
+
+ }
+
+ const extra=[...counts.values()]
+ .reduce((sum,n)=>sum+Math.max(0,n-1),0);
+
+ if(extra){
+ duplicates.push({
+ name:p.name,count:extra
+ });
+ }
+
+ }catch(error){
+
+ if(error.status===403 || error.status===404){
+ skipped.push({
+ name:p.name,
+ reason:error.message
+ });
+ }else{
+ throw error;
+ }
+
+ }
+
+ $("progress").value=
+ 75*(i+1)/Math.max(1,playlists.length);
+
+ }
+
+ $("log").textContent=
+ "Récupération des titres likés...";
+
+ const saved=await paginate(
+ "/me/tracks",
+ n=>{
+ $("log").textContent=
+ number(n)+" titres likés récupérés...";
+ }
+ );
+
+ liked=saved.map(readTrack).filter(Boolean);
+
+ for(const t of liked){
+ addUnique(t,null,true);
+ }
+
+ likedLoaded=true;
+
+ $("progress").value=90;
+
+ }catch(error){
+
+ failure=error.message;
+
+ }finally{
+
+ try{
+ analyze();
+ render();
+ }catch(error){
+ failure=(failure ? failure+"\n" : "")+
+ error.message;
+ }
+
+ $("log").textContent=failure
+ ? "Audit partiel : "+failure
+ : "Audit terminé. Aucune modification effectuée.";
+
+ if(!failure) $("progress").value=100;
+
+ $("audit").disabled=blocked;
+ $("stop").hidden=true;
+ $("logout").disabled=false;
+ running=false;
+
+ }
+}
+
+function analyze(){
+
+ artistMap=new Map();
+ decadeMap=new Map();
+
+ for(const t of uniqueTracks.values()){
+
+ for(const a of t.artists){
+
+ const key=a.id || normalize(a.name);
+
+ if(!artistMap.has(key)){
+ artistMap.set(key,{
+ name:a.name,
+ tracks:new Set()
+ });
+ }
+
+ artistMap.get(key).tracks.add(t.id);
+
+ }
+
+ const decade=t.year
+ ? Math.floor(t.year/10)*10
+ : "Inconnue";
+
+ decadeMap.set(
+ decade,(decadeMap.get(decade)||0)+1
+ );
+
+ }
+
+ unclassified=[...uniqueTracks.values()]
+ .filter(t=>t.liked && t.playlistIds.size===0);
+
+ const analyzed=playlists.filter(p=>p.analyzed);
+
+ const sets=analyzed.map(p=>({
+ name:p.name,
+ ids:new Set(p.tracks.map(t=>t.id))
+ }));
+
+ similar=[];
+
+ for(let i=0;i<sets.length;i++){
+
+ for(let j=i+1;j<sets.length;j++){
+
+ const a=sets[i],b=sets[j];
+
+ if(!a.ids.size || !b.ids.size) continue;
+
+ let common=0;
+
+ for(const id of a.ids){
+ if(b.ids.has(id)) common++;
+ }
+
+ const union=a.ids.size+b.ids.size-common;
+ const score=common/union;
+
+ if(score>=0.5){
+
+ similar.push({
+ a:a.name,b:b.name,
+ common,score
+ });
+
+ }
+
+ }
+
+ }
+
+ similar.sort((a,b)=>b.score-a.score);
+
+ duplicates.sort((a,b)=>b.count-a.count);
+}
+
+function element(tag,text,className){
+ const e=document.createElement(tag);
+ e.textContent=text;
+ if(className) e.className=className;
+ return e;
+}
+
+function entry(parent,title,detail){
+ const row=element("div","","entry");
+ row.appendChild(element("strong",title));
+
+ if(detail){
+ row.appendChild(element("small",detail));
+ }
+
+ parent.appendChild(row);
+ return row;
+}
+
+function stat(label,value){
+ const box=element("div","","stat");
+ box.appendChild(element("strong",String(value)));
+ box.appendChild(element("small",label));
+ $("stats").appendChild(box);
+}
+
+function render(){
+
+ $("results").hidden=false;
+ $("stats").replaceChildren();
+
+ const analyzed=playlists.filter(p=>p.analyzed);
+
+ const occurrences=analyzed.reduce(
+ (sum,p)=>sum+p.tracks.length,0
+ );
+
+ const repeated=duplicates.reduce(
+ (sum,p)=>sum+p.count,0
+ );
+
+ stat("Playlists détectées",playlists.length);
+ stat("Playlists analysées",analyzed.length);
+ stat("Titres uniques accessibles",
+ number(uniqueTracks.size));
+ stat("Occurrences en playlists",
+ number(occurrences));
+ stat("Titres likés accessibles",
+ likedLoaded ? number(liked.length) : "Incomplet");
+ stat("Likés à classer",
+ likedLoaded ? number(unclassified.length) : "—");
+ stat("Doublons internes",number(repeated));
+ stat("Artistes",number(artistMap.size));
+ stat("Playlists vides",
+ analyzed.filter(p=>p.tracks.length===0 &&
+ p.total===0).length);
+ stat("Playlists similaires",similar.length);
+
+ const complete=playlistsLoaded &&
+ analyzed.length===playlists.length &&
+ likedLoaded && unavailable===0;
+
+ $("coverage").textContent=
+ (complete
+ ? "Toutes les sources détectées ont été parcourues."
+ : "Couverture partielle : certains titres ou playlists peuvent manquer.")
+ + "\n"+unavailable+
+ " entrées locales, indisponibles ou non musicales ignorées."
+ + "\nLes titres à classer sont calculés uniquement sur les playlists accessibles.";
+
+ renderPlaylists();
+ renderArtists();
+ renderUnclassified();
+
+ $("decades").replaceChildren();
+
+ const decades=[...decadeMap.entries()]
+ .sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+
+ for(const [year,count] of decades){
+
+ const row=entry(
+ $("decades"),
+ year==="Inconnue" ? "Année inconnue" : "Années "+year,
+ number(count)+" titres uniques"
+ );
+
+ const bar=element("div","","bar");
+ const fill=element("div","","fill");
+
+ fill.style.width=
+ (100*count/Math.max(1,uniqueTracks.size))+"%";
+
+ bar.appendChild(fill);
+ row.appendChild(bar);
+
+ }
+
+ $("duplicates").replaceChildren();
+
+ if(!duplicates.length){
+ entry($("duplicates"),
+ "Aucun doublon interne détecté","");
+ }
+
+ for(const d of duplicates){
+ entry($("duplicates"),d.name,
+ number(d.count)+" occurrences supplémentaires");
+ }
+
+ $("similar").replaceChildren();
+
+ if(!similar.length){
+ entry($("similar"),
+ "Aucune paire au seuil de 50 %","");
+ }
+
+ for(const s of similar){
+ entry($("similar"),s.a+" / "+s.b,
+ Math.round(s.score*100)+" % de similarité · "+
+ s.common+" titres communs");
+ }
+
+ renderArchitecture();
+}
+
+function renderPlaylists(){
+
+ const q=normalize($("playlistSearch").value);
+ $("playlistList").replaceChildren();
+
+ for(const p of playlists){
+
+ if(!normalize(p.name).includes(q)) continue;
+
+ const row=entry(
+ $("playlistList"),p.name,
+ p.analyzed
+ ? number(p.tracks.length)+" titres accessibles"
+ : "Non analysée"
+ );
+
+ if(normalize(p.name).includes("hot rhythmic")){
+ row.appendChild(element(
+ "div","Playlist de référence à préserver","tag"
+ ));
+ }
+
+ if(/^[a-zA-Z0-9]+$/.test(p.id)){
+
+ const link=element("a","Ouvrir dans Spotify");
+
+ link.href="https://open.spotify.com/playlist/"+p.id;
+ link.target="_blank";
+ link.rel="noopener noreferrer";
+ row.appendChild(link);
+
+ }
+
+ }
 
 }
 
-async function authenticate(code, state) {
+function renderArtists(){
 
-  const verifier =
-    sessionStorage.getItem("verifier");
+ const q=normalize($("artistSearch").value);
 
-  const expected =
-    sessionStorage.getItem("oauth_state");
+ $("artists").replaceChildren();
 
-  if (!verifier || !expected || state !== expected) {
-    throw new Error(
-      "Session invalide. Reconnecte-toi."
-    );
-  }
+ const artists=[...artistMap.values()]
+ .filter(a=>normalize(a.name).includes(q))
+ .sort((a,b)=>b.tracks.size-a.tracks.size)
+ .slice(0,100);
 
-  sessionStorage.removeItem("verifier");
-  sessionStorage.removeItem("oauth_state");
-
-  const response = await fetch(
-    "https://accounts.spotify.com/api/token",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type":
-        "application/x-www-form-urlencoded"
-      },
-      body: new URLSearchParams({
-        client_id: CLIENT_ID,
-        grant_type: "authorization_code",
-        code: code,
-        redirect_uri: REDIRECT_URI,
-        code_verifier: verifier
-      })
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok || !data.access_token) {
-    throw new Error(
-      "Authentification refusée : " +
-      response.status
-    );
-  }
-
-  accessToken = data.access_token;
-
-  grantedScopes =
-    (data.scope || "").split(/\s+/);
-
-  $("login").hidden = true;
-  $("logout").hidden = false;
-
-  $("status").textContent =
-    "Connexion Spotify réussie !";
-
-  const canModify =
-    grantedScopes.includes(
-      "playlist-modify-private"
-    );
-
-  $("permissions").textContent = canModify
-    ? "Autorisation de modification privée obtenue."
-    : "Autorisation de modification non obtenue.";
-
-  $("testPanel").hidden = false;
-  $("runTest").disabled = !canModify;
-
-  await loadPlaylists();
+ for(const a of artists){
+ entry($("artists"),a.name,
+ number(a.tracks.size)+" titres uniques");
+ }
 
 }
 
-async function api(path, method = "GET", body) {
+function trackRow(parent,t){
 
-  if (!accessToken) {
-    throw new Error("Connexion nécessaire.");
-  }
+ const row=entry(parent,t.name,
+ t.artists.map(a=>a.name).join(", ")+
+ (t.year ? " · "+t.year : ""));
 
-  if (blocked) {
-    throw new Error(
-      "Quota atteint. Aucun nouvel appel autorisé."
-    );
-  }
+ if(/^[a-zA-Z0-9]+$/.test(t.id)){
 
-  if (Date.now() < retryAt) {
-    throw new Error(
-      "Limite temporaire. Attends avant de réessayer."
-    );
-  }
+ const link=element("a","Écouter sur Spotify");
+ link.href="https://open.spotify.com/track/"+t.id;
+ link.target="_blank";
+ link.rel="noopener noreferrer";
+ row.appendChild(link);
 
-  const url = new URL(
-    path.startsWith("https://")
-      ? path
-      : "https://api.spotify.com/v1" + path
-  );
-
-  if (url.origin !== "https://api.spotify.com") {
-    throw new Error("Adresse API invalide.");
-  }
-
-  const headers = {
-    Authorization: "Bearer " + accessToken
-  };
-
-  const options = { method, headers };
-
-  if (body !== undefined) {
-    headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(body);
-  }
-
-  const response = await fetch(url.href, options);
-
-  const raw = await response.text();
-
-  let data = {};
-
-  if (raw) {
-    try {
-      data = JSON.parse(raw);
-    } catch {
-      data = {};
-    }
-  }
-
-  if (response.status === 401) {
-    throw new Error(
-      "Session expirée. Reconnecte-toi."
-    );
-  }
-
-  if (response.status === 403) {
-    throw new Error(
-      "Accès refusé (403) : vérifie Premium, " +
-      "les autorisations et le niveau de ton application."
-    );
-  }
-
-  if (response.status === 429) {
-
-    const reason =
-      data.reason || data.error?.reason || "";
-
-    if (reason === "QUOTA_EXCEEDED") {
-      blocked = true;
-      throw new Error(
-        "Quota Spotify atteint. Appels arrêtés."
-      );
-    }
-
-    const seconds =
-      Number(response.headers.get("Retry-After")) || 60;
-
-    retryAt = Date.now() + seconds * 1000;
-
-    throw new Error(
-      "Limite Spotify atteinte. Attends " +
-      seconds + " secondes."
-    );
-
-  }
-
-  if (!response.ok) {
-    throw new Error(
-      "Erreur " + response.status + " : " +
-      (data.error?.message || method + " " + path)
-    );
-  }
-
-  return data;
+ }
 
 }
 
-function trackCount(playlist) {
-  return playlist.items?.total ??
-         playlist.tracks?.total ??
-         null;
+function renderUnclassified(){
+
+ const q=normalize($("trackSearch").value);
+
+ const filtered=unclassified.filter(t=>
+ normalize(t.name+" "+
+ t.artists.map(a=>a.name).join(" ")).includes(q)
+ );
+
+ $("unclassified").replaceChildren();
+
+ $("unclassifiedCount").textContent=
+ number(filtered.length)+" titres correspondants"+
+ (likedLoaded ? "" : " — données incomplètes");
+
+ for(const t of filtered.slice(0,visibleTracks)){
+ trackRow($("unclassified"),t);
+ }
+
+ $("more").hidden=filtered.length<=visibleTracks;
 }
 
-async function loadPlaylists() {
+function concert(){
 
-  let url = "/me/playlists";
-  const result = [];
+ const q=normalize($("concertSearch").value);
+ $("concertResults").replaceChildren();
 
-  $("status").textContent =
-    "Chargement des playlists...";
+ if(!q){
+ entry($("concertResults"),
+ "Indique le nom d'un artiste.","");
+ return;
+ }
 
-  while (url) {
+ const tracks=[...uniqueTracks.values()]
+ .filter(t=>t.artists.some(
+ a=>normalize(a.name).includes(q)
+ ));
 
-    const data = await api(url);
+ entry($("concertResults"),
+ number(tracks.length)+" titres retrouvés","");
 
-    for (const playlist of data.items || []) {
-      if (playlist) result.push(playlist);
-    }
-
-    url = data.next || null;
-
-  }
-
-  allPlaylists = result;
-
-  $("dashboard").hidden = false;
-  $("library").hidden = false;
-
-  $("totalPlaylists").textContent =
-    allPlaylists.length;
-
-  const counts = allPlaylists.map(trackCount);
-
-  $("totalTracks").textContent =
-    counts.every(n => Number.isFinite(n))
-    ? counts.reduce((a,b) => a+b, 0)
-      .toLocaleString("fr-FR")
-    : "—";
-
-  renderPlaylists();
-
-  $("status").textContent =
-    "Connexion et lecture réussies.";
-
-}
-
-function renderPlaylists() {
-
-  const query =
-    $("search").value.toLowerCase().trim();
-
-  const filtered = allPlaylists.filter(p =>
-    (p.name || "").toLowerCase().includes(query)
-  );
-
-  $("playlists").replaceChildren();
-
-  $("count").textContent =
-    filtered.length + " playlist(s)";
-
-  for (const p of filtered) {
-
-    const row = document.createElement("div");
-    row.className = "playlist";
-
-    if (p.images?.[0]?.url) {
-      const img = document.createElement("img");
-      img.src = p.images[0].url;
-      img.alt = "";
-      img.loading = "lazy";
-      img.referrerPolicy = "no-referrer";
-      row.appendChild(img);
-    }
-
-    const info = document.createElement("div");
-    info.className = "info";
-
-    const name = document.createElement("strong");
-    name.textContent = p.name || "Sans titre";
-
-    const details = document.createElement("small");
-    const count = trackCount(p);
-
-    details.textContent =
-      (count === null ? "—" : count) +
-      " titres · " +
-      (p.owner?.display_name || "");
-
-    info.append(name, details);
-
-    if (p.id && /^[a-zA-Z0-9]+$/.test(p.id)) {
-
-      const link = document.createElement("a");
-
-      link.href =
-        "https://open.spotify.com/playlist/" + p.id;
-
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Ouvrir dans Spotify";
-
-      info.appendChild(link);
-
-    }
-
-    row.appendChild(info);
-    $("playlists").appendChild(row);
-
-  }
+ for(const t of tracks){
+ trackRow($("concertResults"),t);
+ }
 
 }
 
-function log(message) {
-  $("testLog").textContent += message + "\n";
-}
+const architecture={
 
-async function runTest() {
+ "Univers musicaux":[
+ "French Rap","US Rap","Rap Essentials",
+ "R&B","Soul & Groove","Latino","Colombia",
+ "House","Pop française","Afro & Caribbean"
+ ],
 
-  if (!grantedScopes.includes(
-    "playlist-modify-private"
-  )) {
-    throw new Error(
-      "Autorisation de modification manquante."
-    );
-  }
+ "Émotions & énergies":[
+ "Good Energy","Let It Hurt","Blue Hours",
+ "Back in Time","Goosebumps","Bad Energy",
+ "Hot Rhythmic","Main Character","Sensual"
+ ],
 
-  if (!confirm(
-    "Créer une nouvelle playlist privée et " +
-    "tester les modifications uniquement sur celle-ci ?"
-  )) {
-    return;
-  }
+ "Moments de vie":[
+ "Morning Commute","Heading Home",
+ "City Walk","Home & Chill","À table",
+ "Dinner with Friends","Before & Party",
+ "Workout","Deep Focus","Sing It Loud",
+ "Sunday Slow"
+ ],
 
-  $("runTest").disabled = true;
-  $("testLog").textContent = "";
-  $("testLink").hidden = true;
+ "Époques":[
+ "90's Classics","2000's Baby",
+ "2010's Memories","Timeless Classics"
+ ],
 
-  let testId = null;
+ "Collections personnelles":[
+ "Us — Mathilda & Julien",
+ "All Time Favorites","Forgotten Gems",
+ "New Discoveries"
+ ],
 
-  try {
+ "Artistes & concerts":[
+ "Playlists à créer à la demande"
+ ]
 
-    log("1. Création de la playlist privée...");
-
-    const playlist = await api(
-      "/me/playlists",
-      "POST",
-      {
-        name: "TEST - My Music Organizer",
-        description: "Playlist temporaire de test API",
-        public: false,
-        collaborative: false
-      }
-    );
-
-    if (!playlist.id ||
-        !/^[a-zA-Z0-9]+$/.test(playlist.id)) {
-      throw new Error(
-        "Identifiant de la playlist non reçu."
-      );
-    }
-
-    testId = playlist.id;
-
-    $("testLink").href =
-      "https://open.spotify.com/playlist/" + testId;
-
-    $("testLink").hidden = false;
-
-    log("OK : création réussie.");
-
-    const path = "/playlists/" + testId;
-
-    log("2. Renommage de la playlist...");
-
-    await api(path, "PUT", {
-      name: "TEST - My Music Organizer V3",
-      public: false
-    });
-
-    log("OK : renommage réussi.");
-
-    const uris = [
-      "spotify:track:4iV5W9uYEdYUVa79Axb7Rh",
-      "spotify:track:1301WleyT98MSxVHPZCA6M"
-    ];
-
-    log("3. Ajout de deux morceaux...");
-
-    const added = await api(
-      path + "/items",
-      "POST",
-      { uris: uris }
-    );
-
-    log("OK : ajout réussi.");
-
-    log("4. Lecture des morceaux...");
-
-    const contents = await api(path + "/items");
-
-    if (contents.total !== 2) {
-      throw new Error(
-        "Nombre de morceaux inattendu. Test arrêté."
-      );
-    }
-
-    log("OK : deux morceaux présents.");
-
-    log("5. Réorganisation des morceaux...");
-
-    const reorderBody = {
-      range_start: 0,
-      insert_before: 2,
-      range_length: 1
-    };
-
-    if (added.snapshot_id) {
-      reorderBody.snapshot_id = added.snapshot_id;
-    }
-
-    const reordered = await api(
-      path + "/items",
-      "PUT",
-      reorderBody
-    );
-
-    log("OK : réorganisation acceptée.");
-
-    log("6. Retrait des morceaux...");
-
-    const removeBody = {
-      items: uris.map(uri => ({ uri }))
-    };
-
-    if (reordered.snapshot_id) {
-      removeBody.snapshot_id =
-        reordered.snapshot_id;
-    }
-
-    await api(
-      path + "/items",
-      "DELETE",
-      removeBody
-    );
-
-    log("OK : retrait réussi.");
-
-    const final = await api(path + "/items");
-
-    if (final.total !== 0) {
-      throw new Error(
-        "La playlist de test n'est pas vide."
-      );
-    }
-
-    log("");
-    log("TOUS LES TESTS SONT REUSSIS !");
-    log("La playlist de test est vide.");
-    log("Tes playlists existantes sont intactes.");
-
-    try {
-      await loadPlaylists();
-    } catch (error) {
-      log("Actualisation impossible : " + error.message);
-    }
-
-  } catch (error) {
-
-    log("");
-    log("TEST INTERROMPU : " + error.message);
-
-    if (testId) {
-      log(
-        "La playlist temporaire a été créée. " +
-        "Tu peux la consulter via le lien ci-dessous."
-      );
-    }
-
-  } finally {
-
-    log(
-      "Tu peux supprimer manuellement " +
-      "la playlist de test dans Spotify."
-    );
-
-  }
-
-}
-
-$("search").oninput = renderPlaylists;
-
-$("login").onclick = () => {
-  connect().catch(error => {
-    $("status").textContent = error.message;
-    $("login").disabled = false;
-  });
 };
 
-$("runTest").onclick = () => {
-  runTest().catch(error => {
-    log(error.message);
-  });
+function renderArchitecture(){
+
+ $("architecture").replaceChildren();
+
+ for(const [family,names] of
+ Object.entries(architecture)){
+
+ entry($("architecture"),family,names.join(" · "));
+
+ }
+
+}
+
+function backup(){
+
+ const data={
+ date:new Date().toISOString(),
+ version:4,
+ likedLoaded,
+ playlistsLoaded,
+ skipped,
+ unavailable,
+ playlists,
+ liked,
+ architecture,
+ uniqueTracks:[...uniqueTracks.values()].map(
+ t=>({...t,playlistIds:[...t.playlistIds]})
+ )
+ };
+
+ const blob=new Blob(
+ [JSON.stringify(data,null,2)],
+ {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+
+ const link=document.createElement("a");
+ link.href=url;
+ link.download="my-music-organizer-audit.json";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+
+}
+
+$("login").onclick=()=>{
+ login().catch(e=>{
+ $("status").textContent=e.message;
+ });
 };
 
-$("logout").onclick = () => {
-
-  accessToken = null;
-  allPlaylists = [];
-
-  sessionStorage.removeItem("verifier");
-  sessionStorage.removeItem("oauth_state");
-
-  location.replace(REDIRECT_URI);
-
+$("logout").onclick=()=>{
+ token=null;
+ location.replace(REDIRECT_URI);
 };
 
-const params = new URLSearchParams(location.search);
-const code = params.get("code");
-const state = params.get("state");
+$("audit").onclick=audit;
 
-if (params.has("error")) {
+$("stop").onclick=()=>{
+ stopped=true;
+ $("log").textContent="Arrêt demandé...";
+};
 
-  $("status").textContent =
-    "Autorisation Spotify refusée.";
+$("playlistSearch").oninput=renderPlaylists;
+$("artistSearch").oninput=renderArtists;
 
-  history.replaceState({}, "", REDIRECT_URI);
+$("trackSearch").oninput=()=>{
+ visibleTracks=50;
+ renderUnclassified();
+};
 
-} else if (code) {
+$("more").onclick=()=>{
+ visibleTracks+=50;
+ renderUnclassified();
+};
 
-  history.replaceState({}, "", REDIRECT_URI);
+$("concertButton").onclick=concert;
+$("backup").onclick=backup;
 
-  authenticate(code, state).catch(error => {
-    $("status").textContent = error.message;
-    $("login").disabled = false;
-  });
+const params=new URLSearchParams(location.search);
+const code=params.get("code");
+const state=params.get("state");
+
+if(params.has("error")){
+
+ history.replaceState({},"",REDIRECT_URI);
+ $("status").textContent="Autorisation refusée.";
+
+}else if(code){
+
+ history.replaceState({},"",REDIRECT_URI);
+
+ authenticate(code,state).catch(e=>{
+ $("status").textContent=e.message;
+ });
 
 }
 
